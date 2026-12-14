@@ -27,7 +27,7 @@ An Omarchy shell bar widget and keyboard-driven dropdown launcher for terminal u
 ## Installation
 
 ```bash
-omarchy plugin add https://github.com/gtwsingh/omarchy-tui-hub --enable
+omarchy plugin add https://github.com/gtwsingh/tui-hub --enable
 ```
 
 To update later:
