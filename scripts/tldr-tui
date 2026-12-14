@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v tldr >/dev/null 2>&1; then
+  echo "tldr is not installed." >&2
+  exit 1
+fi
+
+if ! tldr --list >/dev/null 2>&1; then
+  echo "Downloading tldr page cache..."
+  tldr --update
+fi
+
+if command -v fzf >/dev/null 2>&1; then
+  while true; do
+    choice="$(
+      tldr --list | sort -u | fzf \
+        --ansi \
+        --layout=reverse \
+        --border=rounded \
+        --prompt="tldr > " \
+        --header="Type to search · Enter: full page · Ctrl-U: update cache · Esc: quit" \
+        --preview='tldr --color always -- {} 2>&1' \
+        --preview-window='right:65%:wrap' \
+        --bind='ctrl-u:execute(tldr --update)+reload(tldr --list | sort -u)'
+    )" || break
+
+    [[ -n "$choice" ]] || break
+
+    if command -v less >/dev/null 2>&1; then
+      tldr --color always -- "$choice" | less -R
+    else
+      clear
+      tldr --color always -- "$choice" || true
+      read -rn 1 -p $'\nPress any key to return to search (q to quit)...' key || true
+      [[ "${key,,}" == "q" ]] && break
+    fi
+  done
+else
+  while true; do
+    read -rp "tldr (empty to quit) > " query || break
+    [[ -n "$query" ]] || break
+    # shellcheck disable=SC2086
+    tldr --color always $query || true
+    echo ""
+  done
+fi

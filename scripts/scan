@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+has_cmd() {
+  local cmd="$1"
+  if command -v "$cmd" >/dev/null 2>&1; then
+    return 0
+  fi
+  if [[ -x "${HOME}/.local/bin/${cmd}" || -x "${HOME}/.cargo/bin/${cmd}" ]]; then
+    return 0
+  fi
+  return 1
+}
+
+detect_omarchy_terminal() {
+  local conf="${XDG_CONFIG_HOME:-$HOME/.config}/xdg-terminals.list"
+  if [[ -r "$conf" ]]; then
+    while IFS= read -r line; do
+      line="${line%%#*}"
+      line="${line#"${line%%[![:space:]]*}"}"
+      line="${line%"${line##*[![:space:]]}"}"
+      [[ -n "$line" ]] || continue
+      line="${line%.desktop}"
+      line="${line##*.}"
+      printf '%s' "$line"
+      return 0
+    done < "$conf"
+  fi
+  if [[ -n "${TERMINAL:-}" ]]; then
+    printf '%s' "${TERMINAL##*/}"
+    return 0
+  fi
+  return 1
+}
+
+detect_auto_terminal() {
+  local candidates=(alacritty kitty rio foot ghostty wezterm konsole gnome-terminal ptyxis terminator tilix lxterminal xterm)
+  for c in "${candidates[@]}"; do
+    if command -v "$c" >/dev/null 2>&1; then
+      printf '%s' "$c"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Pairs of id:command matching Catalog.js
+entries=(
+  "btop:btop"
+  "bottom:btm"
+  "htop:htop"
+  "atop:atop"
+  "gtop:gtop"
+  "s-tui:s-tui"
+  "iotop:iotop"
+  "powertop:powertop"
+  "cpufetch:cpufetch"
+  "yazi:yazi"
+  "ranger:ranger"
+  "nnn:nnn"
+  "mc:mc"
+  "systemctl-tui:systemctl-tui"
+  "wiremix:wiremix"
+  "bluetui:bluetui"
+  "pacseek:pacseek"
+  "gpk:gpk"
+  "plaza:plaza"
+  "tldr:tldr"
+  "zellij:zellij"
+)
+
+detected="$(detect_auto_terminal || true)"
+omarchy_term="$(detect_omarchy_terminal || printf '%s' "$detected")"
+
+printf '{"detectedTerminal":"%s","omarchyTerminal":"%s","available":{' "$detected" "$omarchy_term"
+first=1
+for entry in "${entries[@]}"; do
+  id="${entry%%:*}"
+  cmd="${entry#*:}"
+  if (( first )); then
+    first=0
+  else
+    printf ','
+  fi
+  if has_cmd "$cmd"; then
+    printf '"%s":true' "$id"
+  else
+    printf '"%s":false' "$id"
+  fi
+done
+printf '}}\n'

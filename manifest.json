@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "gtwsingh.tui-hub",
+  "name": "TUI Hub",
+  "version": "1.0.0",
+  "author": "gtwsingh",
+  "license": "MIT",
+  "description": "Quick-launch dropdown hub for terminal user interfaces (TUIs) installed on your system.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "TUI Hub",
+    "description": "Quick-launch grid for installed TUI apps with search, root handling, and terminal detection.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "iconStyle": "terminal-box",
+      "showCount": false,
+      "terminal": "omarchy",
+      "customTerminal": "",
+      "showUnavailable": false,
+      "closeOnLaunch": true
+    },
+    "schema": [
+      {
+        "key": "iconStyle",
+        "type": "enum",
+        "label": "Bar icon style",
+        "description": "Terminal symbol shown on the bar for TUI Hub.",
+        "options": [
+          "terminal-box",
+          "terminal-prompt",
+          "command"
+        ],
+        "defaultValue": "terminal-box"
+      },
+      {
+        "key": "showCount",
+        "type": "boolean",
+        "label": "Show TUI count",
+        "description": "Display the number of available TUIs next to the terminal icon on the bar.",
+        "defaultValue": false
+      },
+      {
+        "key": "terminal",
+        "type": "enum",
+        "label": "Terminal emulator",
+        "description": "Terminal used to launch TUI applications.",
+        "options": [
+          "omarchy",
+          "auto",
+          "alacritty",
+          "kitty",
+          "rio",
+          "foot",
+          "ghostty",
+          "wezterm",
+          "konsole",
+          "custom"
+        ],
+        "defaultValue": "omarchy"
+      },
+      {
+        "key": "customTerminal",
+        "type": "string",
+        "label": "Custom terminal command",
+        "description": "Used when Terminal emulator is set to custom (e.g. alacritty --class tui-hub -e).",
+        "defaultValue": ""
+      },
+      {
+        "key": "showUnavailable",
+        "type": "boolean",
+        "label": "Show unavailable TUIs",
+        "description": "Show catalog TUIs that are not currently installed on this system (dimmed).",
+        "defaultValue": false
+      },
+      {
+        "key": "closeOnLaunch",
+        "type": "boolean",
+        "label": "Close panel on launch",
+        "description": "Automatically close TUI Hub after launching a TUI.",
+        "defaultValue": true
+      }
+    ]
+  }
+}
