@@ -49,18 +49,18 @@ const t = (k) => ({
   'tui.yazi': 'Fast async terminal file manager'
 }[k] || k);
 
-const installedOnly = ctx.filterItems(scan.available, true, false, '', t);
-assert.strictEqual(installedOnly.length, 2);
+const installed = ctx.filterItems(scan.available, true, 'installed', '', t);
+assert.strictEqual(installed.length, 2);
+const available = ctx.filterItems(scan.available, true, 'available', '', t);
+assert.strictEqual(available.length, ctx.ALL_ITEMS.length - 2, 'every item is on exactly one tab');
+assert.strictEqual(ctx.filterItems({}, false, 'installed', '', t).length, 0, 'nothing is listed before the first scan');
 
-const withUnavailable = ctx.filterItems(scan.available, true, true, '', t);
-assert.strictEqual(withUnavailable.length, ctx.ALL_ITEMS.length);
+const bySection = ctx.filterItems({}, true, 'available', 'file managers', t);
+assert.ok(bySection.length > 4 && bySection.every((i) => i.sectionLabel === 'File Managers'), 'section label matches');
 
-const filteredBySection = ctx.filterItems(scan.available, true, true, 'file managers', t);
-assert.strictEqual(filteredBySection.length, 4, 'all 4 file managers match section label');
-
-const filteredByCommand = ctx.filterItems(scan.available, true, true, 'btm', t);
-assert.strictEqual(filteredByCommand.length, 1);
-assert.strictEqual(filteredByCommand[0].id, 'bottom');
+const byCommand = ctx.filterItems({}, true, 'available', 'btm', t);
+assert.strictEqual(byCommand.length, 1);
+assert.strictEqual(byCommand[0].id, 'bottom');
 
 // 4. 2D grid navigation
 assert.strictEqual(ctx.moveGridIndex(0, 1, 0, 10, 4), 1);
@@ -72,5 +72,15 @@ assert.strictEqual(ctx.moveGridIndex(0, -1, 0, 10, 4), 0);
 // 5. Command preview
 assert.strictEqual(ctx.commandPreview({ command: 'powertop', needsRoot: true }), 'sudo powertop');
 assert.strictEqual(ctx.commandPreview({ command: 'btop', needsRoot: false }), 'btop');
+
+assert.strictEqual(ctx.commandPreview({ command: 'trip', args: ['1.1.1.1'] }), 'trip 1.1.1.1');
+
+// 6. Catalog integrity
+const en = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', 'en.json'), 'utf8'));
+assert.strictEqual(new Set(ctx.ALL_ITEMS.map((i) => i.id)).size, ctx.ALL_ITEMS.length, 'ids are unique');
+for (const i of ctx.ALL_ITEMS) {
+  assert.ok(['repo', 'aur'].includes(i.source) && /^[a-z0-9@._+-]+$/i.test(i.pkg), i.id + ' has a package');
+  assert.ok(i.glyph && en[i.subtitleKey] && en[i.sectionLabelKey], i.id + ' has a glyph and strings');
+}
 
 console.log('Catalog.js tests passed (' + ctx.ALL_ITEMS.length + ' catalog entries verified).');

@@ -27,12 +27,15 @@ Panel {
   property bool showCount: setting("showCount", false) === true
   property string configuredTerminal: Catalog.normalizeTerminal(setting("terminal", "omarchy"))
   property string customTerminal: String(setting("customTerminal", "")).trim()
-  property bool showUnavailableSetting: setting("showUnavailable", false) === true
   property bool closeOnLaunch: setting("closeOnLaunch", true) !== false
 
-  // Local toggle inside the panel; defaults to the configured setting and resets on setting change.
-  property bool showUnavailableLocal: showUnavailableSetting
-  onShowUnavailableSettingChanged: showUnavailableLocal = showUnavailableSetting
+  // "installed" (click launches) or "available" (click installs)
+  property string activeTab: "installed"
+  readonly property bool installedTab: activeTab !== "available"
+
+  // After an install or uninstall, rescan until this time so the tile moves
+  // to the other tab once the package manager finishes.
+  property double settleUntil: 0
 
   // Scan + sudo state
   property bool scanReady: false
@@ -60,7 +63,7 @@ Panel {
   readonly property var visibleItems: Catalog.filterItems(
     availableMap,
     scanReady,
-    showUnavailableLocal,
+    activeTab,
     searchQuery,
     function(key) { return strings.t(key) }
   )
@@ -169,6 +172,47 @@ Panel {
     }
   }
 
+  function setTab(tab) {
+    if (activeTab === tab) return
+    hoveredIndex = -1
+    cursorActive = false
+    activeTab = tab
+    cursorIndex = visibleItems.length > 0 ? 0 : -1
+    if (panel.loadedContent && panel.loadedContent.resetScroll) panel.loadedContent.resetScroll()
+  }
+
+  // Installs or uninstalls in a terminal, where pacman or the AUR helper asks
+  // for confirmation and the sudo password before anything changes.
+  function requestPkg(item, action) {
+    if (root.previewMode || !item) return
+    if (item.available !== (action === "uninstall")) return
+    var argv = [
+      root.scriptPath("scripts/launch"),
+      root.configuredTerminal,
+      root.customTerminal,
+      strings.t("terminal." + action).arg(item.title),
+      "false",
+      "true",
+      "--",
+      root.scriptPath("scripts/pkg"),
+      action,
+      item.command,
+      item.title
+    ]
+    if (action === "install") argv.push(item.source, item.pkg)
+
+    Util.execArgv(argv)
+    root.settleUntil = Date.now() + 180000
+    settleTimer.restart()
+    if (root.closeOnLaunch) root.close()
+  }
+
+  function activateItem(item) {
+    if (!item) return
+    if (item.available) launchItem(item)
+    else requestPkg(item, "install")
+  }
+
   function launchItem(item) {
     if (!item || !item.available) return
     var execTarget = item.pluginScript && item.pluginScript !== ""
@@ -220,8 +264,7 @@ Panel {
 
   function activateCursor() {
     if (cursorIndex < 0 || cursorIndex >= visibleItems.length) return
-    var item = visibleItems[cursorIndex]
-    if (item && item.available) launchItem(item)
+    activateItem(visibleItems[cursorIndex])
   }
 
   function openSearch() {
@@ -245,6 +288,7 @@ Panel {
 
   onOpenedChanged: {
     if (opened) {
+      activeTab = "installed"
       hoveredIndex = -1
       cursorActive = false
       cursorIndex = visibleItems.length > 0 ? 0 : -1
@@ -264,10 +308,20 @@ Panel {
     }
   }
 
+  Timer {
+    id: settleTimer
+    interval: 5000
+    repeat: true
+    onTriggered: {
+      root.rescan()
+      if (Date.now() >= root.settleUntil) stop()
+    }
+  }
+
   Process {
     id: scanProc
     property string outputBuffer: ""
-    command: [root.scriptPath("scripts/scan")]
+    command: [root.scriptPath("scripts/scan")].concat(Catalog.scanEntries())
     stdout: SplitParser {
       onRead: function(line) {
         if (scanProc.outputBuffer.length < Catalog.MAX_SCAN_BYTES) {
@@ -356,7 +410,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: panel.loadedContent
-    contentWidth: panel.fittedContentWidth(Style.space(452))
+    contentWidth: panel.fittedContentWidth(Style.space(888))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight)
 
     content: PanelKeyCatcher {
@@ -367,6 +421,10 @@ Panel {
 
       function focusSearch() {
         searchField.forceActiveFocus()
+      }
+
+      function resetScroll() {
+        gridFlick.contentY = 0
       }
 
       function revealCursor(idx) {
@@ -392,6 +450,11 @@ Panel {
         }
         root.activateCursor()
       }
+      onDeleteRequested: {
+        if (root.cursorActive && root.installedTab) {
+          root.requestPkg(root.visibleItems[root.cursorIndex], "uninstall")
+        }
+      }
       onCloseRequested: {
         if (root.searchOpen) root.closeSearch(true)
         else root.close()
@@ -411,7 +474,7 @@ Panel {
           return
         }
         if (text === "u" || text === "U") {
-          root.showUnavailableLocal = !root.showUnavailableLocal
+          root.setTab(root.installedTab ? "available" : "installed")
           return
         }
       }
@@ -464,18 +527,6 @@ Panel {
               }
 
               PanelActionButton {
-                iconText: root.showUnavailableLocal ? "󰈈" : "󰈉"
-                tooltipText: root.showUnavailableLocal
-                  ? strings.t("header.unavailable.hide")
-                  : strings.t("header.unavailable.show")
-                foreground: root.foreground
-                fontFamily: root.fontFamily
-                bordered: true
-                outlined: root.showUnavailableLocal
-                onClicked: root.showUnavailableLocal = !root.showUnavailableLocal
-              }
-
-              PanelActionButton {
                 iconText: "󰍉"
                 tooltipText: root.searchOpen ? strings.t("header.search.close") : strings.t("header.search.open")
                 foreground: root.foreground
@@ -501,6 +552,25 @@ Panel {
               }
             }
           }
+        }
+
+        ButtonGroup {
+          focusable: false
+          foreground: root.foreground
+          accent: root.accent
+          fontFamily: root.fontFamily
+          value: root.activeTab
+          options: [
+            {
+              value: "installed",
+              label: strings.t("tab.installed").arg(Commons.I18n.formatNumber(root.installedCount))
+            },
+            {
+              value: "available",
+              label: strings.t("tab.available").arg(Commons.I18n.formatNumber(root.totalCount - root.installedCount))
+            }
+          ]
+          onChanged: function(value) { root.setTab(value) }
         }
 
         // Collapsible search bar
@@ -542,8 +612,7 @@ Panel {
             Keys.onReturnPressed: function(event) {
               if (root.visibleItems.length > 0) {
                 var idx = root.cursorIndex >= 0 ? root.cursorIndex : 0
-                var target = root.visibleItems[idx]
-                if (target && target.available) root.launchItem(target)
+                root.activateItem(root.visibleItems[idx])
               }
               event.accepted = true
             }
@@ -567,7 +636,7 @@ Panel {
           foreground: root.foreground
         }
 
-        // Unified 4-column tile grid (or empty state)
+        // Tile grid for the active tab (or empty state)
         Flickable {
           id: gridFlick
           width: parent.width
@@ -606,10 +675,9 @@ Panel {
                 required property int index
 
                 readonly property bool isAvailable: modelData.available === true
-                readonly property color tileAccent: root.accentColorFor(modelData.accent, isAvailable)
-                readonly property bool isHighlighted: isAvailable && (
-                  root.hoveredIndex === index || (root.cursorActive && root.cursorIndex === index)
-                )
+                readonly property color tileAccent: root.accentColorFor(modelData.accent, true)
+                readonly property bool isHighlighted: root.hoveredIndex === index
+                  || (root.cursorActive && root.cursorIndex === index)
 
                 width: Math.floor((tileGrid.width - tileGrid.columnSpacing * (Catalog.GRID_COLUMNS - 1)) / Catalog.GRID_COLUMNS)
                 height: Style.space(82)
@@ -617,7 +685,7 @@ Panel {
                 hasCursor: isHighlighted
                 foreground: root.foreground
                 accent: tileAccent
-                opacity: isAvailable ? 1.0 : 0.45
+                opacity: isAvailable || isHighlighted ? 1.0 : 0.55
 
                 // Root ("S") indicator badge in top-start corner for sudo TUIs
                 BorderSurface {
@@ -629,13 +697,13 @@ Panel {
                   width: Style.space(16)
                   height: Style.space(16)
                   radius: Style.space(4)
-                  color: Util.alpha(root.urgent, tile.isAvailable ? 0.18 : 0.08)
+                  color: Util.alpha(root.urgent, 0.18)
                   borderSpec: Border.controlSpec("selected", root.urgent, root.urgent)
 
                   PlainText {
                     anchors.centerIn: parent
                     text: strings.t("tile.rootBadge")
-                    color: tile.isAvailable ? root.urgent : root.dim
+                    color: root.urgent
                     font.family: root.fontFamily
                     font.pixelSize: Math.max(8, Style.space(9))
                     font.bold: true
@@ -652,7 +720,7 @@ Panel {
                     width: Style.space(36)
                     height: Style.space(36)
                     radius: Style.cornerRadius > 0 ? Math.min(Style.cornerRadius, Style.space(8)) : Style.space(6)
-                    color: tile.isAvailable ? Util.alpha(tile.tileAccent, 0.14) : Util.alpha(root.foreground, 0.05)
+                    color: Util.alpha(tile.tileAccent, 0.14)
                     borderSpec: Border.none()
 
                     PlainText {
@@ -668,7 +736,7 @@ Panel {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: tile.modelData.title
-                    color: tile.isAvailable ? root.foreground : root.dim
+                    color: root.foreground
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
                     font.bold: true
@@ -680,31 +748,52 @@ Panel {
                   id: tileMouse
                   anchors.fill: parent
                   hoverEnabled: true
-                  cursorShape: tile.isAvailable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                  cursorShape: Qt.PointingHandCursor
                   onEntered: {
                     root.hoveredIndex = tile.index
-                    if (tile.isAvailable) {
-                      root.cursorActive = true
-                      root.cursorIndex = tile.index
-                    }
+                    root.cursorActive = true
+                    root.cursorIndex = tile.index
                   }
                   onExited: {
                     if (root.hoveredIndex === tile.index) root.hoveredIndex = -1
                   }
-                  onClicked: {
-                    if (tile.isAvailable) root.launchItem(tile.modelData)
-                  }
+                  onClicked: root.activateItem(tile.modelData)
+                }
+
+                // Above tileMouse so it takes its own clicks. It follows the
+                // cursor, not the hover, which ends when the pointer reaches it.
+                PanelActionButton {
+                  visible: tile.isAvailable && root.cursorActive && root.cursorIndex === tile.index
+                  anchors.top: parent.top
+                  anchors.right: parent.right
+                  anchors.margins: Style.space(3)
+                  iconText: "󰩺"
+                  tooltipText: strings.t("tile.uninstall").arg(tile.modelData.title)
+                  foreground: root.dim
+                  hoverColor: root.urgent
+                  fontFamily: root.fontFamily
+                  fontSize: Style.font.body
+                  onClicked: root.requestPkg(tile.modelData, "uninstall")
+                }
+
+                PlainText {
+                  visible: !tile.isAvailable && tile.isHighlighted
+                  anchors.top: parent.top
+                  anchors.right: parent.right
+                  anchors.margins: Style.space(7)
+                  text: "󰇚"
+                  color: root.accent
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
                 }
 
                 PanelToolTip {
                   visible: tileMouse.containsMouse
                   fontFamily: root.fontFamily
                   text: {
-                    var preview = Catalog.commandPreview(tile.modelData)
-                    if (!tile.isAvailable) {
-                      return strings.t("tile.notInstalled").arg(tile.modelData.title).arg(tile.modelData.command)
-                    }
-                    var head = strings.t("tile.launch").arg(tile.modelData.title).arg(preview)
+                    var head = tile.isAvailable
+                      ? strings.t("tile.launch").arg(tile.modelData.title).arg(Catalog.commandPreview(tile.modelData))
+                      : strings.t("tile.install").arg(tile.modelData.title).arg(Catalog.packageLabel(tile.modelData))
                     return tile.modelData.subtitle !== "" ? (head + "\n" + tile.modelData.subtitle) : head
                   }
                 }
@@ -738,9 +827,11 @@ Panel {
               PlainText {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: root.searchQuery.trim() !== ""
-                  ? strings.t("empty.noMatch").arg(root.searchQuery.trim())
-                  : strings.t("empty.none")
+                text: !root.scanReady
+                  ? strings.t("empty.scanning")
+                  : root.searchQuery.trim() !== ""
+                    ? strings.t("empty.noMatch").arg(root.searchQuery.trim())
+                    : strings.t(root.installedTab ? "empty.none" : "empty.allInstalled")
                 color: root.foreground
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.body
@@ -749,11 +840,12 @@ Panel {
               }
 
               PlainText {
+                visible: root.scanReady
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: root.searchQuery.trim() !== ""
                   ? strings.t("empty.noMatchHint")
-                  : strings.t("empty.noneHint")
+                  : strings.t(root.installedTab ? "empty.noneHint" : "empty.allInstalledHint")
                 color: root.dim
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.bodySmall
@@ -775,8 +867,9 @@ Panel {
           PlainText {
             Layout.fillWidth: true
             text: root.activeItem
-              ? (Catalog.commandPreview(root.activeItem) + " · " + root.activeItem.subtitle)
-              : strings.t("footer.hint")
+              ? ((root.activeItem.available ? Catalog.commandPreview(root.activeItem) : Catalog.packageLabel(root.activeItem))
+                + " · " + root.activeItem.subtitle)
+              : strings.t(root.installedTab ? "footer.hint" : "footer.hintAvailable")
             color: root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption

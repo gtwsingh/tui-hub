@@ -5,8 +5,11 @@ An Omarchy shell bar widget and keyboard-driven dropdown launcher for terminal u
 ## Features
 
 - **Bar widget** with selectable Nerd Font terminal glyphs (`terminal-box`, `terminal-prompt`, `command`) and optional installed-count label.
-- **4-column tile grid panel** following the active Omarchy theme, animations, RTL mirroring, and live translations (`Commons.Translations`).
-- **Full keyboard & mouse navigation**: arrow keys / `hjkl`, `Enter` or `Space` to launch, `/` to filter, `u` to toggle unavailable TUIs, `r` to rescan, `Tab` to switch adjacent bar panels, and `Esc` to close.
+- **Two tabs** in an 8-column tile grid that follows the active Omarchy theme, RTL mirroring, and live translations:
+  - **Installed** (opens by default): click a tile to launch it, or its bin icon to uninstall the package that provides it.
+  - **Available**: everything in the catalog that isn't installed yet. Click a tile to install it.
+- **Install and uninstall run in a terminal** (`scripts/pkg`), so pacman or your AUR helper (paru, yay or pikaur) shows the command and asks for confirmation and your sudo password before anything changes. Core system packages need you to type their name first.
+- **Full keyboard & mouse navigation**: arrow keys / `hjkl`, `Enter` or `Space` to launch or install, `x` or `Delete` to uninstall, `u` to switch tabs, `/` to filter, `r` to rescan, `Tab` to switch adjacent bar panels, and `Esc` to close.
 - **Native Passwordless Sudo control** in the header wired directly to `omarchy-sudo-passwordless`.
 - **Smart terminal launching**:
   - Defaults to `omarchy-launch-tui` for Omarchy's configured terminal and styling, with overrides for `auto`, `alacritty`, `kitty`, `rio`, `foot`, `ghostty`, `wezterm`, `konsole`, or a `custom` command.
@@ -15,14 +18,18 @@ An Omarchy shell bar widget and keyboard-driven dropdown launcher for terminal u
 
 ## Built-in TUI Catalog
 
-- **System Monitors**: `btop`, `bottom` (`btm`), `htop`, `atop`, `gtop`, `s-tui`, `iotop`, `powertop`
-- **System Info**: `cpufetch`
-- **File Managers**: `yazi`, `ranger`, `nnn`, `MC` (`mc`)
-- **Services**: `systemctl` (`systemctl-tui`)
-- **Audio & Bluetooth**: `wiremix`, `bluetui`
-- **Packages**: `pacseek`, `gpk`, `plaza`
-- **Reference**: `tldr` (interactive `fzf` + `tealdeer` cheat-sheet browser)
-- **Workspace**: `zellij`
+- **System Monitors**: `btop`, `bottom` (`btm`), `htop`, `atop`, `gtop`, `s-tui`, `iotop`, `powertop`, `nvtop`, `glances`, `below`, `bpftop`
+- **System Info**: `cpufetch`, `fastfetch`, `usbtree`
+- **Files & Storage**: `yazi`, `ranger`, `nnn`, `MC` (`mc`), `gdu`, `ncdu`, `tram` (`tram_btrfs`), `superfile` (`spf`), `lf`, `broot`, `termscp`, `tui-disk`
+- **Network & Wi-Fi**: `rustnet`, `bandwhich`, `iftop`, `trippy` (`trip 1.1.1.1`), `nmtui`, `gazelle` (`gazelle-tui`), `impala`, `oryx`, `nethogs`, `termshark`, `tui-firewall`, `wg-tui`, `tsui`
+- **Services & Logs**: `systemctl` (`systemctl-tui`), `tui-cron`, `lnav`, `lazyjournal`, `isd`, `tui-systemd`, `tui-logs`, `tui-secure`
+- **Audio, Media & Bluetooth**: `wiremix`, `alsamixer`, `pulsemixer`, `ncpamixer`, `cava`, `rmpc`, `ncmpcpp`, `spotify` (`spotify_player`), `bluetui`
+- **Packages**: `pacseek`, `gpk`, `plaza`, `pacui`, `tui-update`
+- **Dev & Containers**: `lazygit`, `gitui`, `lazydocker`, `oxker`, `podman` (`podman-tui`), `k9s`
+- **APIs, Databases & SSH**: `posting`, `lazysql`, `rainfrog`, `harlequin`, `sshs`, `lazyssh`, `tui-ssh`
+- **Productivity**: `newsboat`, `aerc`, `calcure`, `glow`
+- **Reference**: `tldr` (interactive fuzzy-search browser via `fzf` + `tealdeer`)
+- **Workspace**: `zellij`, `tmux`
 
 ## Installation
 
@@ -44,9 +51,6 @@ omarchy bar set gtwsingh.tui-hub showCount true --json
 
 # Change bar icon style (terminal-box, terminal-prompt, command)
 omarchy bar set gtwsingh.tui-hub iconStyle terminal-prompt
-
-# Show unavailable catalog TUIs dimmed by default
-omarchy bar set gtwsingh.tui-hub showUnavailable true --json
 
 # Toggle or rescan via IPC (can be bound to a Hyprland shortcut)
 omarchy-shell gtwsingh.tui-hub toggle

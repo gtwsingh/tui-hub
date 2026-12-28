@@ -42,6 +42,10 @@ resolveCommand() {
     printf '%s\n' "${HOME}/.cargo/bin/${target}"
     return 0
   fi
+  if [[ -x "${HOME}/go/bin/${target}" ]]; then
+    printf '%s\n' "${HOME}/go/bin/${target}"
+    return 0
+  fi
   return 1
 }
 

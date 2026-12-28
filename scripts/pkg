@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# Install or uninstall the package behind a TUI Hub tile. Runs inside the
+# terminal that scripts/launch opens, so pacman / the AUR helper can ask for
+# confirmation and the sudo password. Nothing is removed or installed without
+# that confirmation (no --noconfirm).
+#
+#   pkg uninstall <command> <title>
+#   pkg install   <command> <title> [repo|aur] [package]
+#
+# Uninstall removes exactly the package that owns the binary (pacman -Qqo)
+# with -Rns. Install uses the catalog's source and package when they check
+# out, otherwise resolves the package from the title and the command,
+# preferring the official repos over the AUR.
+# Ported from noctalia-tui-hub scripts/pkg.
+
+set -uo pipefail
+
+action="${1:-}"
+cmd="${2:-}"
+title="${3:-$cmd}"
+hintSource="${4:-}"
+hintPkg="${5:-}"
+
+bold=$'\e[1m'; red=$'\e[1;31m'; green=$'\e[1;32m'; yellow=$'\e[1;33m'; blue=$'\e[1;34m'; dim=$'\e[2m'; reset=$'\e[0m'
+
+# Packages whose removal takes down networking, audio or the desktop.
+PROTECTED=(networkmanager alsa-utils systemd pacman sudo bash coreutils glibc util-linux
+           iproute2 iwd wpa_supplicant pipewire wireplumber hyprland quickshell sddm)
+
+die() { echo; echo "${red}✘ $*${reset}"; exit 1; }
+say() { echo "${blue}::${reset} $*"; }
+
+wrapper=""
+for h in paru yay pikaur; do
+    if command -v "$h" >/dev/null 2>&1; then wrapper="$h"; break; fi
+done
+
+resolveBinary() {
+    local t="$1"
+    if [[ "$t" == */* && -x "$t" ]]; then echo "$t"; return 0; fi
+    if command -v "$t" >/dev/null 2>&1; then command -v "$t"; return 0; fi
+    for d in "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/go/bin"; do
+        [[ -x "$d/$t" ]] && { echo "$d/$t"; return 0; }
+    done
+    return 1
+}
+
+isProtected() {
+    local p
+    [[ "$1" == omarchy* ]] && return 0
+    for p in "${PROTECTED[@]}"; do [[ "$1" == "$p" ]] && return 0; done
+    return 1
+}
+
+runShown() {
+    echo
+    echo "${bold}Command:${reset} ${green}$*${reset}"
+    echo
+    # TUIHUB_DRYRUN=1 prints the command without running it (for testing).
+    [[ -n "${TUIHUB_DRYRUN:-}" ]] && return 0
+    "$@"
+}
+
+finish() {
+    local rc="$1"
+    echo
+    if (( rc == 0 )); then
+        echo "${green}✔ Done.${reset} TUI Hub picks up the change the next time it opens."
+    else
+        echo "${red}✘ Exited with code $rc.${reset}"
+    fi
+    exit "$rc"
+}
+
+[[ -n "$cmd" ]] || die "No command given."
+command -v pacman >/dev/null 2>&1 || die "pacman not found — install/uninstall is only supported on Arch-based systems."
+
+echo "${bold}TUI Hub — ${action^} ${title}${reset}"
+echo
+
+case "$action" in
+uninstall)
+    bin="$(resolveBinary "$cmd")" || die "'$cmd' is not installed."
+    owner="$(pacman -Qqo "$bin" 2>/dev/null | head -n1)"
+    if [[ -z "$owner" ]]; then
+        say "${bold}$bin${reset} is not owned by any package."
+        case "$bin" in
+            "$HOME/.cargo/bin/"*) echo "   It was installed with cargo: ${green}cargo uninstall <crate>${reset}  (see: cargo install --list)" ;;
+            "$HOME/.local/share/mise/"*) echo "   It was installed with mise: ${green}mise ls${reset} shows it, ${green}mise uninstall <tool>${reset} removes it" ;;
+            "$HOME/go/bin/"*)     echo "   It was installed with go: remove ${green}$bin${reset}" ;;
+            *)                    echo "   Remove it manually: ${green}rm $bin${reset}" ;;
+        esac
+        exit 1
+    fi
+
+    repo="repo"
+    if pacman -Qqm "$owner" >/dev/null 2>&1; then repo="AUR / foreign"; fi
+    version="$(pacman -Q "$owner" | awk '{print $2}')"
+    say "${bold}$cmd${reset} is provided by ${bold}$owner${reset} $version ${dim}($repo)${reset}"
+
+    others="$(pacman -Qql "$owner" 2>/dev/null | grep -E '^/usr/bin/[^/]+$' | xargs -r -n1 basename | grep -vx "$cmd" | head -n 12 | tr '\n' ' ')"
+    if [[ -n "$others" ]]; then
+        say "${yellow}This package also provides:${reset} $others"
+    fi
+
+    if isProtected "$owner"; then
+        echo
+        echo "${red}⚠ $owner is a core system package.${reset} Removing it can break networking, audio or the desktop."
+        read -r -p "Type the package name ($owner) to continue, anything else to cancel: " answer
+        [[ "$answer" == "$owner" ]] || die "Cancelled."
+    fi
+
+    if [[ "$repo" != "repo" && -n "$wrapper" ]]; then
+        runShown "$wrapper" -Rns "$owner"
+    else
+        runShown sudo pacman -Rns "$owner"
+    fi
+    finish $?
+    ;;
+
+install)
+    if bin="$(resolveBinary "$cmd")"; then
+        say "${bold}$cmd${reset} is already installed at $bin."
+        exit 0
+    fi
+
+    pkg=""; source=""
+
+    # 1. The catalog's own source and package
+    if [[ -n "$hintPkg" ]]; then
+        if [[ "$hintSource" != "aur" ]] && pacman -Si -- "$hintPkg" >/dev/null 2>&1; then
+            pkg="$hintPkg"; source="repo"
+        elif [[ "$hintSource" == "aur" && -n "$wrapper" ]]; then
+            pkg="$hintPkg"; source="AUR"
+        fi
+    fi
+
+    # 2. Fall back to guessing from the title and command
+    if [[ -z "$pkg" ]]; then
+        lowerTitle="$(tr '[:upper:]' '[:lower:]' <<<"$title" | tr ' ' '-')"
+        candidates=()
+        for c in "$hintPkg" "$lowerTitle" "$cmd"; do
+            [[ -n "$c" ]] || continue
+            [[ " ${candidates[*]} " == *" $c "* ]] || candidates+=("$c")
+        done
+        for c in "${candidates[@]}"; do
+            if pacman -Si -- "$c" >/dev/null 2>&1; then pkg="$c"; source="repo"; break; fi
+        done
+        if [[ -z "$pkg" && -n "$wrapper" ]]; then
+            say "Not in the official repos, checking the AUR with $wrapper…"
+            for c in "${candidates[@]}"; do
+                if "$wrapper" -Si --aur -- "$c" >/dev/null 2>&1 || "$wrapper" -Si -- "$c" >/dev/null 2>&1; then
+                    pkg="$c"; source="AUR"; break
+                fi
+            done
+        fi
+        if [[ -z "$pkg" ]]; then
+            say "${red}No package found${reset} for ${bold}$cmd${reset} (tried: ${candidates[*]})."
+            if [[ "$hintSource" == "aur" && -z "$wrapper" ]]; then
+                echo "   It's in the AUR, but no AUR helper (paru, yay or pikaur) is installed."
+            fi
+            [[ -n "$wrapper" ]] && echo "   Search for it: ${green}$wrapper -Ss $cmd${reset}" || echo "   Search for it: ${green}pacman -Ss $cmd${reset}"
+            exit 1
+        fi
+    fi
+
+    desc="$(pacman -Si -- "$pkg" 2>/dev/null | awk -F': ' '/^Description/{print $2; exit}')"
+    say "Installing ${bold}$pkg${reset} ${dim}($source)${reset}${desc:+ — $desc}"
+
+    if [[ "$source" == "repo" ]]; then
+        runShown sudo pacman -S --needed "$pkg"
+    else
+        runShown "$wrapper" -S --needed "$pkg"
+    fi
+    finish $?
+    ;;
+
+*)
+    die "Usage: pkg uninstall|install <command> <title> [repo|aur] [package]"
+    ;;
+esac

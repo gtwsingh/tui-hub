@@ -1,6 +1,6 @@
 .pragma library
 
-var GRID_COLUMNS = 4
+var GRID_COLUMNS = 8
 var MAX_TEXT_LENGTH = 160
 var MAX_SCAN_BYTES = 16384
 
@@ -37,7 +37,9 @@ var SECTIONS = [
         glyph: "󰐰",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "btop"
       },
       {
         id: "bottom",
@@ -48,7 +50,9 @@ var SECTIONS = [
         glyph: "󰄪",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "bottom"
       },
       {
         id: "htop",
@@ -59,7 +63,9 @@ var SECTIONS = [
         glyph: "󰻠",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "htop"
       },
       {
         id: "atop",
@@ -70,7 +76,9 @@ var SECTIONS = [
         glyph: "󰗶",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "atop"
       },
       {
         id: "gtop",
@@ -81,7 +89,9 @@ var SECTIONS = [
         glyph: "󰊚",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "gtop"
       },
       {
         id: "s-tui",
@@ -92,7 +102,9 @@ var SECTIONS = [
         glyph: "󰔏",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "s-tui"
       },
       {
         id: "iotop",
@@ -103,7 +115,9 @@ var SECTIONS = [
         glyph: "󰋊",
         accent: "urgent",
         needsRoot: true,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "iotop"
       },
       {
         id: "powertop",
@@ -114,7 +128,61 @@ var SECTIONS = [
         glyph: "󱐋",
         accent: "urgent",
         needsRoot: true,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "powertop"
+      },
+      {
+        id: "nvtop",
+        title: "nvtop",
+        command: "nvtop",
+        args: [],
+        subtitleKey: "tui.nvtop",
+        glyph: "󰢮",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "nvtop"
+      },
+      {
+        id: "glances",
+        title: "glances",
+        command: "glances",
+        args: [],
+        subtitleKey: "tui.glances",
+        glyph: "󰛐",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "glances"
+      },
+      {
+        id: "below",
+        title: "below",
+        command: "below",
+        args: [],
+        subtitleKey: "tui.below",
+        glyph: "󰺓",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "below"
+      },
+      {
+        id: "bpftop",
+        title: "bpftop",
+        command: "bpftop",
+        args: [],
+        subtitleKey: "tui.bpftop",
+        glyph: "󰈸",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "bpftop"
       }
     ]
   },
@@ -131,7 +199,35 @@ var SECTIONS = [
         glyph: "󰘚",
         accent: "foreground",
         needsRoot: false,
-        pauseOnExit: true
+        pauseOnExit: true,
+        source: "repo",
+        pkg: "cpufetch"
+      },
+      {
+        id: "fastfetch",
+        title: "fastfetch",
+        command: "fastfetch",
+        args: [],
+        subtitleKey: "tui.fastfetch",
+        glyph: "󰨇",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: true,
+        source: "repo",
+        pkg: "fastfetch"
+      },
+      {
+        id: "usbtree",
+        title: "usbtree",
+        command: "usbtree",
+        args: [],
+        subtitleKey: "tui.usbtree",
+        glyph: "󰕓",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "usbtree"
       }
     ]
   },
@@ -148,7 +244,9 @@ var SECTIONS = [
         glyph: "󰝰",
         accent: "foreground",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "yazi"
       },
       {
         id: "ranger",
@@ -159,7 +257,9 @@ var SECTIONS = [
         glyph: "󰉓",
         accent: "foreground",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "ranger"
       },
       {
         id: "nnn",
@@ -170,7 +270,9 @@ var SECTIONS = [
         glyph: "󰉋",
         accent: "foreground",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "nnn"
       },
       {
         id: "mc",
@@ -181,7 +283,288 @@ var SECTIONS = [
         glyph: "󰯌",
         accent: "foreground",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "mc"
+      },
+      {
+        id: "gdu",
+        title: "gdu",
+        command: "gdu",
+        args: [],
+        subtitleKey: "tui.gdu",
+        glyph: "󰞯",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "gdu"
+      },
+      {
+        id: "ncdu",
+        title: "ncdu",
+        command: "ncdu",
+        args: [],
+        subtitleKey: "tui.ncdu",
+        glyph: "󰄨",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "ncdu"
+      },
+      {
+        id: "tram_btrfs",
+        title: "tram",
+        command: "tram_btrfs",
+        args: [],
+        subtitleKey: "tui.tram_btrfs",
+        glyph: "󰋚",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tram_btrfs"
+      },
+      {
+        id: "superfile",
+        title: "superfile",
+        command: "spf",
+        args: [],
+        subtitleKey: "tui.superfile",
+        glyph: "󰚝",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "superfile"
+      },
+      {
+        id: "lf",
+        title: "lf",
+        command: "lf",
+        args: [],
+        subtitleKey: "tui.lf",
+        glyph: "󰥨",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "lf"
+      },
+      {
+        id: "broot",
+        title: "broot",
+        command: "broot",
+        args: [],
+        subtitleKey: "tui.broot",
+        glyph: "󰙅",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "broot"
+      },
+      {
+        id: "termscp",
+        title: "termscp",
+        command: "termscp",
+        args: [],
+        subtitleKey: "tui.termscp",
+        glyph: "󰅧",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "termscp"
+      },
+      {
+        id: "tui-disk",
+        title: "tui-disk",
+        command: "tui-disk",
+        args: [],
+        subtitleKey: "tui.tui-disk",
+        glyph: "󰋊",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tui-disk"
+      }
+    ]
+  },
+  {
+    id: "network",
+    labelKey: "section.network",
+    items: [
+      {
+        id: "rustnet",
+        title: "rustnet",
+        command: "rustnet",
+        args: [],
+        subtitleKey: "tui.rustnet",
+        glyph: "󰐷",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "rustnet"
+      },
+      {
+        id: "bandwhich",
+        title: "bandwhich",
+        command: "bandwhich",
+        args: [],
+        subtitleKey: "tui.bandwhich",
+        glyph: "󰄧",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "bandwhich"
+      },
+      {
+        id: "iftop",
+        title: "iftop",
+        command: "iftop",
+        args: [],
+        subtitleKey: "tui.iftop",
+        glyph: "󰌗",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "iftop"
+      },
+      {
+        id: "trippy",
+        title: "trippy",
+        command: "trip",
+        args: ["1.1.1.1"],
+        subtitleKey: "tui.trippy",
+        glyph: "󰑪",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "trippy"
+      },
+      {
+        id: "nmtui",
+        title: "nmtui",
+        command: "nmtui",
+        args: [],
+        subtitleKey: "tui.nmtui",
+        glyph: "󰀃",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "networkmanager"
+      },
+      {
+        id: "gazelle",
+        title: "gazelle",
+        command: "gazelle",
+        args: [],
+        subtitleKey: "tui.gazelle",
+        glyph: "󰖩",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "gazelle-tui"
+      },
+      {
+        id: "impala",
+        title: "impala",
+        command: "impala",
+        args: [],
+        subtitleKey: "tui.impala",
+        glyph: "󰤨",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "impala"
+      },
+      {
+        id: "oryx",
+        title: "oryx",
+        command: "oryx",
+        args: [],
+        subtitleKey: "tui.oryx",
+        glyph: "󰀂",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "oryx"
+      },
+      {
+        id: "nethogs",
+        title: "nethogs",
+        command: "nethogs",
+        args: [],
+        subtitleKey: "tui.nethogs",
+        glyph: "󰓅",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "nethogs"
+      },
+      {
+        id: "termshark",
+        title: "termshark",
+        command: "termshark",
+        args: [],
+        subtitleKey: "tui.termshark",
+        glyph: "󰖟",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "termshark"
+      },
+      {
+        id: "tui-firewall",
+        title: "firewall",
+        command: "tui-firewall",
+        args: [],
+        subtitleKey: "tui.tui-firewall",
+        glyph: "󱨑",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tui-firewall"
+      },
+      {
+        id: "wg-tui",
+        title: "wg-tui",
+        command: "wg-tui",
+        args: [],
+        subtitleKey: "tui.wg-tui",
+        glyph: "󰖂",
+        accent: "urgent",
+        needsRoot: true,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "wg-tui-git"
+      },
+      {
+        id: "tsui",
+        title: "tsui",
+        command: "tsui",
+        args: [],
+        subtitleKey: "tui.tsui",
+        glyph: "󰴽",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tsui"
       }
     ]
   },
@@ -198,7 +581,100 @@ var SECTIONS = [
         glyph: "󰒋",
         accent: "warning",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "systemctl-tui"
+      },
+      {
+        id: "tui-cron",
+        title: "tui-cron",
+        command: "tui-cron",
+        args: [],
+        subtitleKey: "tui.tui-cron",
+        glyph: "󰅐",
+        accent: "warning",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tui-cron"
+      },
+      {
+        id: "lnav",
+        title: "lnav",
+        command: "lnav",
+        args: [],
+        subtitleKey: "tui.lnav",
+        glyph: "󰈙",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "lnav"
+      },
+      {
+        id: "lazyjournal",
+        title: "lazyjournal",
+        command: "lazyjournal",
+        args: [],
+        subtitleKey: "tui.lazyjournal",
+        glyph: "󰱼",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "lazyjournal"
+      },
+      {
+        id: "isd",
+        title: "isd",
+        command: "isd",
+        args: [],
+        subtitleKey: "tui.isd",
+        glyph: "󰉹",
+        accent: "warning",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "isd"
+      },
+      {
+        id: "tui-systemd",
+        title: "tui-systemd",
+        command: "tui-systemd",
+        args: [],
+        subtitleKey: "tui.tui-systemd",
+        glyph: "󰒍",
+        accent: "warning",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tui-systemd"
+      },
+      {
+        id: "tui-logs",
+        title: "tui-logs",
+        command: "tui-logs",
+        args: [],
+        subtitleKey: "tui.tui-logs",
+        glyph: "󰈮",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tui-logs"
+      },
+      {
+        id: "tui-secure",
+        title: "tui-secure",
+        command: "tui-secure",
+        args: [],
+        subtitleKey: "tui.tui-secure",
+        glyph: "󰕥",
+        accent: "warning",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tui-secure"
       }
     ]
   },
@@ -215,7 +691,100 @@ var SECTIONS = [
         glyph: "󰕾",
         accent: "foreground",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "wiremix"
+      },
+      {
+        id: "alsamixer",
+        title: "alsamixer",
+        command: "alsamixer",
+        args: [],
+        subtitleKey: "tui.alsamixer",
+        glyph: "󰘮",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "alsa-utils"
+      },
+      {
+        id: "pulsemixer",
+        title: "pulsemixer",
+        command: "pulsemixer",
+        args: [],
+        subtitleKey: "tui.pulsemixer",
+        glyph: "󰙪",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "pulsemixer"
+      },
+      {
+        id: "ncpamixer",
+        title: "ncpamixer",
+        command: "ncpamixer",
+        args: [],
+        subtitleKey: "tui.ncpamixer",
+        glyph: "󰖀",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "ncpamixer"
+      },
+      {
+        id: "cava",
+        title: "cava",
+        command: "cava",
+        args: [],
+        subtitleKey: "tui.cava",
+        glyph: "󱑽",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "cava"
+      },
+      {
+        id: "rmpc",
+        title: "rmpc",
+        command: "rmpc",
+        args: [],
+        subtitleKey: "tui.rmpc",
+        glyph: "󰝚",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "rmpc"
+      },
+      {
+        id: "ncmpcpp",
+        title: "ncmpcpp",
+        command: "ncmpcpp",
+        args: [],
+        subtitleKey: "tui.ncmpcpp",
+        glyph: "󰋋",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "ncmpcpp"
+      },
+      {
+        id: "spotify_player",
+        title: "spotify",
+        command: "spotify_player",
+        args: [],
+        subtitleKey: "tui.spotify_player",
+        glyph: "󰓇",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "spotify-player"
       },
       {
         id: "bluetui",
@@ -226,7 +795,9 @@ var SECTIONS = [
         glyph: "󰂯",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "bluetui"
       }
     ]
   },
@@ -243,7 +814,9 @@ var SECTIONS = [
         glyph: "󰏖",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "pacseek"
       },
       {
         id: "gpk",
@@ -254,7 +827,9 @@ var SECTIONS = [
         glyph: "󰏗",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "gpk-bin"
       },
       {
         id: "plaza",
@@ -265,7 +840,274 @@ var SECTIONS = [
         glyph: "󰓜",
         accent: "foreground",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "plaza"
+      },
+      {
+        id: "pacui",
+        title: "pacui",
+        command: "pacui",
+        args: [],
+        subtitleKey: "tui.pacui",
+        glyph: "󰏗",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "pacui-git"
+      },
+      {
+        id: "tui-update",
+        title: "tui-update",
+        command: "tui-update",
+        args: [],
+        subtitleKey: "tui.tui-update",
+        glyph: "󰁟",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tui-update"
+      }
+    ]
+  },
+  {
+    id: "dev",
+    labelKey: "section.dev",
+    items: [
+      {
+        id: "lazygit",
+        title: "lazygit",
+        command: "lazygit",
+        args: [],
+        subtitleKey: "tui.lazygit",
+        glyph: "󰘬",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "lazygit"
+      },
+      {
+        id: "gitui",
+        title: "gitui",
+        command: "gitui",
+        args: [],
+        subtitleKey: "tui.gitui",
+        glyph: "󰘭",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "gitui"
+      },
+      {
+        id: "lazydocker",
+        title: "lazydocker",
+        command: "lazydocker",
+        args: [],
+        subtitleKey: "tui.lazydocker",
+        glyph: "󰡨",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "lazydocker"
+      },
+      {
+        id: "oxker",
+        title: "oxker",
+        command: "oxker",
+        args: [],
+        subtitleKey: "tui.oxker",
+        glyph: "󰆧",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "oxker"
+      },
+      {
+        id: "podman-tui",
+        title: "podman",
+        command: "podman-tui",
+        args: [],
+        subtitleKey: "tui.podman-tui",
+        glyph: "󰆦",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "podman-tui"
+      },
+      {
+        id: "k9s",
+        title: "k9s",
+        command: "k9s",
+        args: [],
+        subtitleKey: "tui.k9s",
+        glyph: "󱃾",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "k9s"
+      }
+    ]
+  },
+  {
+    id: "devtools",
+    labelKey: "section.devtools",
+    items: [
+      {
+        id: "posting",
+        title: "posting",
+        command: "posting",
+        args: [],
+        subtitleKey: "tui.posting",
+        glyph: "󱂛",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "posting"
+      },
+      {
+        id: "lazysql",
+        title: "lazysql",
+        command: "lazysql",
+        args: [],
+        subtitleKey: "tui.lazysql",
+        glyph: "󰆼",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "lazysql"
+      },
+      {
+        id: "rainfrog",
+        title: "rainfrog",
+        command: "rainfrog",
+        args: [],
+        subtitleKey: "tui.rainfrog",
+        glyph: "󰓱",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "rainfrog"
+      },
+      {
+        id: "harlequin",
+        title: "harlequin",
+        command: "harlequin",
+        args: [],
+        subtitleKey: "tui.harlequin",
+        glyph: "󰡦",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "harlequin"
+      },
+      {
+        id: "sshs",
+        title: "sshs",
+        command: "sshs",
+        args: [],
+        subtitleKey: "tui.sshs",
+        glyph: "󰢩",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "sshs"
+      },
+      {
+        id: "lazyssh",
+        title: "lazyssh",
+        command: "lazyssh",
+        args: [],
+        subtitleKey: "tui.lazyssh",
+        glyph: "󱘖",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "lazyssh"
+      },
+      {
+        id: "tui-ssh",
+        title: "tui-ssh",
+        command: "tui-ssh",
+        args: [],
+        subtitleKey: "tui.tui-ssh",
+        glyph: "󰌾",
+        accent: "warning",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "tui-ssh"
+      }
+    ]
+  },
+  {
+    id: "productivity",
+    labelKey: "section.productivity",
+    items: [
+      {
+        id: "newsboat",
+        title: "newsboat",
+        command: "newsboat",
+        args: [],
+        subtitleKey: "tui.newsboat",
+        glyph: "󰑫",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "newsboat"
+      },
+      {
+        id: "aerc",
+        title: "aerc",
+        command: "aerc",
+        args: [],
+        subtitleKey: "tui.aerc",
+        glyph: "󰇮",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "aerc"
+      },
+      {
+        id: "calcure",
+        title: "calcure",
+        command: "calcure",
+        args: [],
+        subtitleKey: "tui.calcure",
+        glyph: "󰃭",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "aur",
+        pkg: "calcure"
+      },
+      {
+        id: "glow",
+        title: "glow",
+        command: "glow",
+        args: [],
+        subtitleKey: "tui.glow",
+        glyph: "󰍔",
+        accent: "foreground",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "glow"
       }
     ]
   },
@@ -283,7 +1125,9 @@ var SECTIONS = [
         glyph: "󰗚",
         accent: "foreground",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "tealdeer"
       }
     ]
   },
@@ -300,7 +1144,22 @@ var SECTIONS = [
         glyph: "󰕮",
         accent: "accent",
         needsRoot: false,
-        pauseOnExit: false
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "zellij"
+      },
+      {
+        id: "tmux",
+        title: "tmux",
+        command: "tmux",
+        args: [],
+        subtitleKey: "tui.tmux",
+        glyph: "󰕰",
+        accent: "accent",
+        needsRoot: false,
+        pauseOnExit: false,
+        source: "repo",
+        pkg: "tmux"
       }
     ]
   }
@@ -323,6 +1182,8 @@ function allItems() {
         accent: item.accent,
         needsRoot: item.needsRoot === true,
         pauseOnExit: item.pauseOnExit === true,
+        source: item.source || "",
+        pkg: item.pkg || "",
         sectionId: section.id,
         sectionLabelKey: section.labelKey
       })
@@ -332,6 +1193,11 @@ function allItems() {
 }
 
 var ALL_ITEMS = allItems()
+
+// "id:command" pairs handed to scripts/scan, so the catalog has one home.
+function scanEntries() {
+  return ALL_ITEMS.map(function(item) { return item.id + ":" + item.command })
+}
 
 function iconForStyle(style) {
   return ICON_GLYPHS[String(style || "")] || ICON_GLYPHS["terminal-box"]
@@ -404,13 +1270,15 @@ function matchesQuery(item, sectionLabel, subtitleText, query) {
   return false
 }
 
-function filterItems(availableMap, scanReady, showUnavailable, query, translateFn) {
+// tab: "installed" lists what is on this system, "available" what is not.
+function filterItems(availableMap, scanReady, tab, query, translateFn) {
+  if (!scanReady) return []
   var t = typeof translateFn === "function" ? translateFn : function(k) { return k }
   var out = []
   for (var i = 0; i < ALL_ITEMS.length; i++) {
     var item = ALL_ITEMS[i]
-    var available = scanReady ? (availableMap && availableMap[item.id] === true) : true
-    if (!available && !showUnavailable) continue
+    var available = !!availableMap && availableMap[item.id] === true
+    if (available !== (tab !== "available")) continue
     var sectionLabel = t(item.sectionLabelKey)
     var subtitle = t(item.subtitleKey)
     if (!matchesQuery(item, sectionLabel, subtitle, query)) continue
@@ -426,6 +1294,8 @@ function filterItems(availableMap, scanReady, showUnavailable, query, translateF
       accent: item.accent,
       needsRoot: item.needsRoot,
       pauseOnExit: item.pauseOnExit,
+      source: item.source,
+      pkg: item.pkg,
       available: available
     })
   }
@@ -459,5 +1329,12 @@ function moveGridIndex(currentIndex, dx, dy, count, columns) {
 
 function commandPreview(item) {
   if (!item) return ""
-  return item.needsRoot ? ("sudo " + item.command) : item.command
+  var parts = [item.command].concat(item.args || [])
+  if (item.needsRoot) parts.unshift("sudo")
+  return parts.join(" ")
+}
+
+function packageLabel(item) {
+  if (!item) return ""
+  return (item.source === "aur" ? "AUR" : "pacman") + " \u00B7 " + item.pkg
 }
