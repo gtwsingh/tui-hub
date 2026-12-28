@@ -33,6 +33,9 @@ Panel {
   property string activeTab: "installed"
   readonly property bool installedTab: activeTab !== "available"
 
+  // Ids pinned to the front of the Installed tab, in pinned order.
+  property var favorites: []
+
   // After an install or uninstall, rescan until this time so the tile moves
   // to the other tab once the package manager finishes.
   property double settleUntil: 0
@@ -60,13 +63,14 @@ Panel {
     ? Commons.I18n.formatNumber(installedCount)
     : ""
 
-  readonly property var visibleItems: Catalog.filterItems(
+  readonly property var tabItems: Catalog.filterItems(
     availableMap,
     scanReady,
     activeTab,
     searchQuery,
     function(key) { return strings.t(key) }
   )
+  readonly property var visibleItems: installedTab ? Catalog.favoritesFirst(tabItems, favorites) : tabItems
 
   readonly property var activeItem: {
     var idx = hoveredIndex >= 0 ? hoveredIndex : (cursorActive ? cursorIndex : -1)
@@ -179,6 +183,12 @@ Panel {
     activeTab = tab
     cursorIndex = visibleItems.length > 0 ? 0 : -1
     if (panel.loadedContent && panel.loadedContent.resetScroll) panel.loadedContent.resetScroll()
+  }
+
+  function toggleFavorite(item) {
+    if (root.previewMode || !item || !item.available) return
+    favorites = Catalog.toggleFavorite(favorites, item.id)
+    favoritesFile.setText(JSON.stringify(favorites) + "\n")
   }
 
   // Installs or uninstalls in a terminal, where pacman or the AUR helper asks
@@ -306,6 +316,17 @@ Panel {
     if (!previewMode) {
       rescan()
     }
+  }
+
+  FileView {
+    id: favoritesFile
+    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/tui-hub-favorites.json"
+    watchChanges: true
+    atomicWrites: true
+    printErrors: false
+    onLoaded: root.favorites = Catalog.parseFavorites(text())
+    onLoadFailed: root.favorites = []
+    onFileChanged: reload()
   }
 
   Timer {
@@ -471,6 +492,15 @@ Panel {
         if (text === "r" || text === "R") {
           root.rescan()
           root.probeSudo()
+          return
+        }
+        if (text === "f" || text === "F") {
+          var item = root.cursorActive ? root.visibleItems[root.cursorIndex] : null
+          if (!item || !item.available) return
+          root.toggleFavorite(item)
+          // Keep the cursor on the tile it just moved.
+          root.cursorIndex = root.visibleItems.findIndex(function(other) { return other.id === item.id })
+          revealCursor(root.cursorIndex)
           return
         }
         if (text === "u" || text === "U") {
@@ -675,6 +705,7 @@ Panel {
                 required property int index
 
                 readonly property bool isAvailable: modelData.available === true
+                readonly property bool isFavorite: isAvailable && root.favorites.indexOf(modelData.id) !== -1
                 readonly property color tileAccent: root.accentColorFor(modelData.accent, true)
                 readonly property bool isHighlighted: root.hoveredIndex === index
                   || (root.cursorActive && root.cursorIndex === index)
@@ -683,6 +714,9 @@ Panel {
                 height: Style.space(82)
                 bordered: true
                 hasCursor: isHighlighted
+                borderSpec: isFavorite
+                  ? Border.flat(root.accent, Math.max(2, Style.normalBorderWidth))
+                  : Border.controlSpec(isHighlighted ? "hover-cursor" : "normal", foreground, accent)
                 foreground: root.foreground
                 accent: tileAccent
                 opacity: isAvailable || isHighlighted ? 1.0 : 0.55
@@ -757,7 +791,11 @@ Panel {
                   onExited: {
                     if (root.hoveredIndex === tile.index) root.hoveredIndex = -1
                   }
-                  onClicked: root.activateItem(tile.modelData)
+                  acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                  onClicked: function(mouse) {
+                    if (mouse.button === Qt.MiddleButton) root.toggleFavorite(tile.modelData)
+                    else root.activateItem(tile.modelData)
+                  }
                 }
 
                 // Above tileMouse so it takes its own clicks. It follows the

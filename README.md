@@ -7,9 +7,10 @@ An Omarchy shell bar widget and keyboard-driven dropdown launcher for terminal u
 - **Bar widget** with selectable Nerd Font terminal glyphs (`terminal-box`, `terminal-prompt`, `command`) and optional installed-count label.
 - **Two tabs** in an 8-column tile grid that follows the active Omarchy theme, RTL mirroring, and live translations:
   - **Installed** (opens by default): click a tile to launch it, or its bin icon to uninstall the package that provides it.
+  - **Favorites**: middle-click an installed tile (or press `f`) to pin it to the front with an accent-colored border. Favorites keep the order you pin them in; middle-click again to unpin. Saved in `~/.local/state/omarchy/tui-hub-favorites.json`.
   - **Available**: everything in the catalog that isn't installed yet. Click a tile to install it.
 - **Install and uninstall run in a terminal** (`scripts/pkg`), so pacman or your AUR helper (paru, yay or pikaur) shows the command and asks for confirmation and your sudo password before anything changes. Core system packages need you to type their name first.
-- **Full keyboard & mouse navigation**: arrow keys / `hjkl`, `Enter` or `Space` to launch or install, `x` or `Delete` to uninstall, `u` to switch tabs, `/` to filter, `r` to rescan, `Tab` to switch adjacent bar panels, and `Esc` to close.
+- **Full keyboard & mouse navigation**: arrow keys / `hjkl`, `Enter` or `Space` to launch or install, `x` or `Delete` to uninstall, `f` to favorite, `u` to switch tabs, `/` to filter, `r` to rescan, `Tab` to switch adjacent bar panels, and `Esc` to close.
 - **Native Passwordless Sudo control** in the header wired directly to `omarchy-sudo-passwordless`.
 - **Smart terminal launching**:
   - Defaults to `omarchy-launch-tui` for Omarchy's configured terminal and styling, with overrides for `auto`, `alacritty`, `kitty`, `rio`, `foot`, `ghostty`, `wezterm`, `konsole`, or a `custom` command.

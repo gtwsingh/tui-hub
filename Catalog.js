@@ -1302,6 +1302,38 @@ function filterItems(availableMap, scanReady, tab, query, translateFn) {
   return out
 }
 
+// Favorite ids as saved: known catalog ids only, no repeats, in pinned order.
+function parseFavorites(raw) {
+  var parsed
+  try {
+    parsed = JSON.parse(String(raw || ""))
+  } catch (e) {
+    return []
+  }
+  if (!Array.isArray(parsed)) return []
+  return ALL_ITEMS.map(function(item) { return item.id })
+    .filter(function(id) { return parsed.indexOf(id) !== -1 })
+    .sort(function(a, b) { return parsed.indexOf(a) - parsed.indexOf(b) })
+}
+
+// Pins an id after the existing favorites, or unpins it.
+function toggleFavorite(favorites, id) {
+  return favorites.indexOf(id) !== -1
+    ? favorites.filter(function(other) { return other !== id })
+    : favorites.concat([id])
+}
+
+// Favorites first, in pinned order, then the rest in catalog order.
+function favoritesFirst(items, favorites) {
+  var pinned = []
+  for (var i = 0; i < favorites.length; i++) {
+    for (var j = 0; j < items.length; j++) {
+      if (items[j].id === favorites[i]) pinned.push(items[j])
+    }
+  }
+  return pinned.concat(items.filter(function(item) { return favorites.indexOf(item.id) === -1 }))
+}
+
 function moveGridIndex(currentIndex, dx, dy, count, columns) {
   if (count <= 0) return -1
   var cols = columns > 0 ? columns : GRID_COLUMNS

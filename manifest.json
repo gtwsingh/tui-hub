@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "gtwsingh.tui-hub",
   "name": "TUI Hub",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "gtwsingh",
   "license": "MIT",
   "description": "Launch, install and uninstall terminal user interface (TUI) apps from the bar.",

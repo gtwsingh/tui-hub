@@ -22,7 +22,7 @@
   "empty.noMatchHint": "Try a different search term or clear the filter.",
   "empty.none": "No installed TUIs found",
   "empty.noneHint": "Pick one from the Available tab, or install a TUI and click Rescan.",
-  "footer.hint": "Enter to launch · x to uninstall · u for Available",
+  "footer.hint": "Enter to launch · Middle-click or f to favorite · x to uninstall · u for Available",
   "footer.terminal.omarchy": "Omarchy (%1)",
   "footer.terminal.omarchyDefault": "Omarchy default",
   "footer.terminal.auto": "Auto (%1)",

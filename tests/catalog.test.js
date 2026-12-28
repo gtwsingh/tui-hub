@@ -83,4 +83,15 @@ for (const i of ctx.ALL_ITEMS) {
   assert.ok(i.glyph && en[i.subtitleKey] && en[i.sectionLabelKey], i.id + ' has a glyph and strings');
 }
 
+// 7. Favorites
+const plain = (v) => JSON.parse(JSON.stringify(v));
+assert.deepStrictEqual(plain(ctx.parseFavorites('["yazi","btop","yazi","<b>x</b>",5]')), ['yazi', 'btop'], 'known ids, once, in order');
+assert.deepStrictEqual(plain(ctx.parseFavorites('not json')), []);
+assert.deepStrictEqual(plain(ctx.parseFavorites('{}')), []);
+let favs = ctx.toggleFavorite(ctx.toggleFavorite([], 'yazi'), 'htop');
+assert.deepStrictEqual(plain(favs), ['yazi', 'htop'], 'later favorites go after earlier ones');
+const order = (f) => plain(ctx.favoritesFirst([{ id: 'btop' }, { id: 'htop' }, { id: 'yazi' }], f).map((i) => i.id));
+assert.deepStrictEqual(order(favs), ['yazi', 'htop', 'btop']);
+assert.deepStrictEqual(order(ctx.toggleFavorite(favs, 'yazi')), ['htop', 'btop', 'yazi'], 'unpinned goes back to its place');
+
 console.log('Catalog.js tests passed (' + ctx.ALL_ITEMS.length + ' catalog entries verified).');
